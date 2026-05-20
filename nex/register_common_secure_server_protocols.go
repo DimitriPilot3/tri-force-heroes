@@ -13,7 +13,7 @@ import (
 	common_matchmake_extension "github.com/PretendoNetwork/nex-protocols-common-go/v2/matchmake-extension"
 	common_nat_traversal "github.com/PretendoNetwork/nex-protocols-common-go/v2/nat-traversal"
 	common_secure "github.com/PretendoNetwork/nex-protocols-common-go/v2/secure-connection"
-	common_utility "github.com/PretendoNetwork/nex-protocols-common-go/v2/utility"
+	//common_utility "github.com/PretendoNetwork/nex-protocols-common-go/v2/utility"
 	match_making "github.com/PretendoNetwork/nex-protocols-go/v2/match-making"
 	match_making_ext "github.com/PretendoNetwork/nex-protocols-go/v2/match-making-ext"
 	match_making_types "github.com/PretendoNetwork/nex-protocols-go/v2/match-making/types"
@@ -115,6 +115,8 @@ func registerCommonSecureServerProtocols() {
 
 	matchmakingManager := common_globals.NewMatchmakingManager(globals.SecureEndpoint, database.Postgres)
 	matchmakingManager.GetUserFriendPIDs = globals.GetUserFriendPIDs
+	//utilityManager := common_globals.NewUtilityManager(globals.SecureEndpoint, database.Postgres)
+	//utilityManager.GenerateNEXUniqueIDWithPassword = generateNEXUniqueIDHandler
 
 	natTraversalProtocol := nat_traversal.NewProtocol()
 	globals.SecureEndpoint.RegisterServiceProtocol(natTraversalProtocol)
@@ -127,8 +129,8 @@ func registerCommonSecureServerProtocols() {
 
 	utilityProtocol := utility.NewProtocol()
 	globals.SecureEndpoint.RegisterServiceProtocol(utilityProtocol)
-	commonUtilityProtocol := common_utility.NewCommonProtocol(utilityProtocol)
-	commonUtilityProtocol.GenerateNEXUniqueID = generateNEXUniqueIDHandler
+	//commonUtilityProtocol := common_utility.NewCommonProtocol(utilityProtocol)
+	//commonUtilityProtocol.SetManager(utilityManager)
 
 	matchMakingExtProtocol := match_making_ext.NewProtocol()
 	globals.SecureEndpoint.RegisterServiceProtocol(matchMakingExtProtocol)

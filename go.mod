@@ -3,10 +3,10 @@ module github.com/PretendoNetwork/tri-force-heroes
 go 1.24.0
 
 require (
-	github.com/PretendoNetwork/grpc/go v0.0.0-20251109203325-f275c9f52324
-	github.com/PretendoNetwork/nex-go/v2 v2.1.4
-	github.com/PretendoNetwork/nex-protocols-common-go/v2 v2.4.0
-	github.com/PretendoNetwork/nex-protocols-go/v2 v2.2.1
+	github.com/PretendoNetwork/grpc/go v0.0.0-20260501210425-981c793afb28
+	github.com/PretendoNetwork/nex-go/v2 v2.2.0
+	github.com/PretendoNetwork/nex-protocols-common-go/v2 v2.5.0
+	github.com/PretendoNetwork/nex-protocols-go/v2 v2.3.2
 	github.com/PretendoNetwork/plogger-go v1.1.0
 	github.com/joho/godotenv v1.5.1
 	github.com/lib/pq v1.10.9
