@@ -3,7 +3,7 @@ package nex
 import (
 	"crypto/rand"
 	"encoding/binary"
-	"fmt"
+	"strings"
 
 	"github.com/PretendoNetwork/nex-go/v2"
 	"github.com/PretendoNetwork/nex-go/v2/types"
@@ -21,18 +21,51 @@ import (
 	nat_traversal "github.com/PretendoNetwork/nex-protocols-go/v2/nat-traversal"
 	secure "github.com/PretendoNetwork/nex-protocols-go/v2/secure-connection"
 	utility "github.com/PretendoNetwork/nex-protocols-go/v2/utility"
+	"github.com/PretendoNetwork/tri-force-heroes/constants"
 	"github.com/PretendoNetwork/tri-force-heroes/database"
 	"github.com/PretendoNetwork/tri-force-heroes/globals"
 )
 
-func cleanupMatchmakeSessionSearchCriterias(searchCriterias types.List[match_making_types.MatchmakeSessionSearchCriteria]) {
+func isUnspecifiedArea(area string) bool {
+	return area == "" || area == "0" || strings.HasPrefix(area, "0,")
 }
 
+// * This custom handler may edit the session search criteria(s) before they are processed by BrowseMatchmakeSession / AutoMatchmakeWithParam_Postpone / AutoMatchmakeWithSearchCriteria_Postpone
+func cleanupMatchmakeSessionSearchCriterias(searchCriterias types.List[match_making_types.MatchmakeSessionSearchCriteria]) {
+
+	for _, searchCriteria := range searchCriterias {
+		area := string(searchCriteria.Attribs[0])
+		region := string(searchCriteria.Attribs[4])
+
+		switch {
+		case searchCriteria.MatchmakeSystemType == "2": /* match_making_constants.MatchmakeSystemTypeStringFriends */
+			// Do not enforce region lock in friend rooms
+			searchCriteria.Attribs[4] = ""
+
+		case searchCriteria.GameMode == constants.GameModeString_Coliseum:
+			// Do not enforce region lock in the Coliseum
+			searchCriteria.Attribs[4] = ""
+
+		// In areas where the 4th level features automated dialogue (Fortress and Sky Realm), even if the player chose "I can't decide!",
+		// allow EUR and USA regions to be matched together. Region lock remains enforced in other regions.
+		case area == constants.AreaString_Fortress || area == constants.AreaString_SkyRealm || isUnspecifiedArea(area):
+			if region == constants.GameRegionString_America || region == constants.GameRegionString_Europe {
+				searchCriteria.Attribs[4] = constants.GameRegionString_EuropeOrAmerica
+			}
+
+		default:
+			// Do not enforce region lock in the remaining areas
+			searchCriteria.Attribs[4] = ""
+		}
+	}
+}
+
+// * This custom handler may edit the matchmake session before it is processed by AutoMatchmake_Postpone
+//
+// I have never seen the game use AutoMatchmake_Postpone, personally
 func cleanupSearchMatchmakeSessionHandler(matchmakeSession *match_making_types.MatchmakeSession) {
-	// matchmakeSession.Attributes[2] = 0
-	matchmakeSession.MatchmakeParam = match_making_types.NewMatchmakeParam()
-	// matchmakeSession.ApplicationData = make([]byte, 0)
-	fmt.Println(matchmakeSession.String())
+	globals.Logger.Infof("(STUBBED) CleanupSearchMatchmakeSession called! (ID=%d / MatchmakeSystemType=%v / GameMode=%v / Attributes=%v",
+		matchmakeSession.ID, matchmakeSession.MatchmakeSystemType, matchmakeSession.GameMode, matchmakeSession.Attributes)
 }
 
 func stubGetPlayingSession(err error, packet nex.PacketInterface, callID uint32, _ types.List[types.PID]) (*nex.RMCMessage, *nex.Error) {
